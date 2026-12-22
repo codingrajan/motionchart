@@ -1,0 +1,14 @@
+﻿Month,Region,Revenue (₹),Note
+Jan 2024,Mumbai,"₹1,23,456",
+2024-01-31,Pune ,"₹ 98,450.50",trailing space in region
+31/01/2024,"Delhi, NCR","₹2,04,500",
+Jan 2024,Bengaluru,,missing value
+
+Feb 2024,Mumbai,"₹1,31,020",
+2024-02-29,Pune,"₹1,02,300",
+29/02/2024,"Delhi, NCR","₹12,10,000",twelve-lakh value
+February 2024,Bengaluru,"₹1,88,750",long month name
+Mar 2024,Mumbai,"1,40,900",no rupee symbol
+2024-03-31,Pune,"₹1,09,875.25",
+31/03/2024,"Delhi, NCR","₹2,21,600",
+Mar 2024,Bengaluru,"₹1,97,400",

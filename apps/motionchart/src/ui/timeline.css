@@ -1,0 +1,246 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Rajan Agarwal */
+/* Timeline bar (S7) — the mockup's console strip: square track, tick ruler, full-height signal-yellow playhead
+   (one of the three permitted yellow objects, 03 §2 / D-025), mono timecodes, every knob named. Desk tokens only. */
+:root {
+  --desk-950: #131316;
+  --desk-900: #1a1a1e;
+  --desk-850: #212127;
+  --line-700: #2e2e36;
+  --line-500: #45454f;
+  --white-950: #f2f2f0;
+  --grey-400: #9c9ea6;
+  --signal-400: #f2b705;
+  --bg-inset: #0e0e11;
+  --t-label: 11px;
+  --t-body: 13px;
+  --t-head: 14px;
+}
+.tl {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background: var(--desk-900);
+  color: var(--white-950);
+  font-family: "MC UI Sans", system-ui, sans-serif;
+}
+.tl-play {
+  width: 28px;
+  height: 28px;
+  border-radius: 2px;
+  border: 1px solid var(--line-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white-950);
+  background: transparent;
+  flex: 0 0 auto;
+}
+.tl-scrub {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tl-ruler {
+  height: 14px;
+  position: relative;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: var(--t-label);
+  color: var(--grey-400);
+}
+.tl-ruler span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.tl-ruler span:first-child {
+  transform: none;
+}
+.tl-ticks {
+  height: 6px;
+  position: relative;
+}
+.tl-ticks i {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 4px;
+  background: var(--line-700);
+}
+.tl-ticks i.major {
+  height: 6px;
+  background: var(--line-500);
+}
+/* outline, not border: the fill, holds and playhead all resolve against the same full track width */
+.tl-track {
+  height: 20px;
+  position: relative;
+  background: var(--bg-inset);
+  border-radius: 2px;
+  outline: 1px solid var(--line-700);
+  overflow: hidden;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.tl-track:focus-visible {
+  outline: 2px solid var(--signal-400);
+  outline-offset: 2px;
+}
+.tl-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--desk-850);
+  border-right: 1px solid var(--line-700);
+}
+.tl-hold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(135deg, var(--line-500) 0 2px, transparent 2px 5px);
+}
+/* paint true to the frame count; the hit target is at least 8 px */
+.tl-hold::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  min-width: 100%;
+}
+.tl-hold.head {
+  left: 0;
+}
+.tl-hold.tail {
+  right: 0;
+}
+.tl-playhead {
+  position: absolute;
+  top: 14px;
+  bottom: 0;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--signal-400);
+  pointer-events: none;
+  z-index: 3;
+}
+.tl-playhead::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 9px;
+  height: 8px;
+  background: var(--signal-400);
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+}
+.tl-tc {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: var(--t-head);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.tl-tc .dur {
+  color: var(--grey-400);
+  font-size: var(--t-label);
+}
+.tl-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line-500);
+  border-radius: 2px;
+  padding: 4px 8px;
+  flex: 0 0 auto;
+  font-size: var(--t-label);
+  color: var(--grey-400);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+/* values: mono, white, lowercase — "in 12f · out 24f" (the label stays uppercase grey) */
+.tl-chip select,
+.tl-chip input,
+.tl-v {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: var(--t-body);
+  color: var(--white-950);
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.tl-chip select,
+.tl-chip input {
+  background: transparent;
+  border: 0;
+}
+.tl-chip input {
+  width: 3.5ch;
+  padding: 0 0 0 4px;
+  text-align: right;
+  appearance: textfield;
+}
+.tl-chip input::-webkit-inner-spin-button,
+.tl-chip input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.tl-chip option {
+  background: var(--desk-900);
+}
+.tl-loop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-label);
+  color: var(--grey-400);
+  background: transparent;
+  border: 0;
+  flex: 0 0 auto;
+}
+/* switches may carry utility rounding (03 Round-2 "999px amendment") */
+.tl-switch {
+  width: 24px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--line-500);
+  position: relative;
+}
+.tl-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--grey-400);
+}
+.tl-loop[aria-checked="true"] .tl-switch {
+  background: var(--desk-850);
+  outline: 1px solid var(--line-500);
+}
+.tl-loop[aria-checked="true"] .tl-switch::after {
+  left: 12px;
+  background: var(--white-950);
+}
+.tl-legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

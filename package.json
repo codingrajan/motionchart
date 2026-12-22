@@ -1,0 +1,27 @@
+{
+  "name": "motionchart-repo",
+  "description": "Turn a CSV into an animated bar race or line chart in the browser and export WebM, MP4 or PNG frames.",
+  "private": true,
+  "license": "Apache-2.0",
+  "author": "Rajan Agarwal (https://github.com/codingrajan)",
+  "homepage": "https://github.com/codingrajan/motionchart",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codingrajan/motionchart.git"
+  },
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "pnpm --filter motionchart dev",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "test:e2e": "pnpm --filter motionchart test:e2e"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1"
+  }
+}

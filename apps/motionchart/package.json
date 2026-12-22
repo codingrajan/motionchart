@@ -1,0 +1,34 @@
+{
+  "name": "motionchart",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "Rajan Agarwal (https://github.com/codingrajan)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/check-dist.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "export:m1": "node scripts/export-m1.mjs"
+  },
+  "dependencies": {
+    "@fontsource/archivo": "5.3.0",
+    "@fontsource/archivo-narrow": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/instrument-sans": "5.3.0",
+    "mp4-muxer": "5.2.2",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "webm-muxer": "5.1.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5",
+    "vite": "^7",
+    "vitest": "^3"
+  }
+}
