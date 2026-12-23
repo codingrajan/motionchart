@@ -3,7 +3,7 @@
 import { expect, test } from "@playwright/test";
 
 test("page loads with the export harness and WebCodecs present", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   await expect(page.locator("canvas").first()).toBeVisible();
   const harness = await page.evaluate(() => ({
     mc: typeof (window as unknown as { __mc?: { exportFile?: unknown } }).__mc?.exportFile,
@@ -13,7 +13,7 @@ test("page loads with the export harness and WebCodecs present", async ({ page }
 });
 
 test("font gate: the bundled canvas faces are loaded before the stage draws", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   await expect
     .poll(() =>
       page.evaluate(() => [

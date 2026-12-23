@@ -3,7 +3,7 @@
 // Editor shell v1 (S8; 02-ux §2 zones, mockup 01-editor.html). One Project value is the whole editable state: the
 // panels edit it, the stage and every export derive from it (project/derive.ts), autosave writes it, .mchart saves it.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BAR_RACE_FIXTURE, type BarRaceData, barRaceToCsv } from "../data/barRace";
+import type { BarRaceData } from "../data/barRace";
 import { parseCsv } from "../data/csv";
 import type { Mapped } from "../data/mapping";
 import { parseInWorker } from "../data/parseClient";
@@ -32,21 +32,27 @@ import {
   timelineCfg,
 } from "../project/derive";
 import {
+  SAMPLE_BUTTONS,
+  initialProject,
+  isUntouchedSample,
+  sampleProject,
+} from "../project/samples";
+import {
   ARCHETYPE_ASPECTS,
   ASPECT_SIZE,
   type Archetype,
   type AspectPreset,
   type MotionPreset,
   type Project,
-  defaultProject,
   parseProject,
   serializeProject,
 } from "../project/schema";
+import { BrandMark } from "./BrandMark";
 import { ExportModal } from "./ExportModal";
+import { AUTHOR, REPO } from "./PhoneView";
 import { TimelineBar } from "./TimelineBar";
 import "./editor.css";
 
-const SAMPLE_CSV = barRaceToCsv(BAR_RACE_FIXTURE);
 const CHECKER =
   "repeating-conic-gradient(#9E9E9E 0% 25%, #787878 0% 50%) 0 0 / calc(100% * 32 / 1920 * 2) auto";
 const DESK = "#131316";
@@ -124,9 +130,8 @@ const CHECK = (
 
 export function Editor() {
   const storage = useMemo(browserStorage, []);
-  const [project, setProject] = useState<Project>(
-    () => readAutosave(storage) ?? defaultProject(SAMPLE_CSV),
-  );
+  const first = useMemo(() => initialProject(readAutosave(storage), location.search), [storage]);
+  const [project, setProject] = useState<Project>(first.project);
   const update = (f: (p: Project) => void) =>
     setProject((p) => {
       const n = structuredClone(p);
@@ -134,14 +139,22 @@ export function Editor() {
       return n;
     });
   const [save, setSave] = useState<SaveState>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(
+    first.keptOwnWork ? "Opened your saved project, not the sample in the link." : null,
+  );
   const [parse, setParse] = useState<Parse>({ status: "parsing" });
   const [data, setData] = useState<BarRaceData | null>(null); // last good mapping: a bad paste never blanks the stage
   const [fonts, setFonts] = useState<"loading" | "ready" | string>("loading");
   const [frame, setFrame] = useState(0);
   const frameRef = useRef(frame);
   frameRef.current = frame;
-  const [playing, setPlaying] = useState(false);
+  // a sample plays by itself, so the first thing on screen is a moving chart; a visitor's own project never does
+  const [playing, setPlaying] = useState(
+    () =>
+      isUntouchedSample(first.project) &&
+      first.project.name !== "untitled-race" &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   const [exporting, setExporting] = useState(false);
   const [still, setStill] = useState<string | null>(null);
   const [sheetUrl, setSheetUrl] = useState("");
@@ -289,17 +302,20 @@ export function Editor() {
   );
 
   return (
-    <div className="app">
+    <div
+      className="app"
+      onDragOver={(e) => e.dataTransfer.types.includes("Files") && e.preventDefault()}
+      onDrop={async (e) => {
+        const f = e.dataTransfer.files[0];
+        if (!f) return;
+        e.preventDefault(); // or the browser leaves the page to show the file
+        if (/\.mchart$/i.test(f.name)) openProject(f);
+        else loadText(await f.text(), "file", f.name);
+      }}
+    >
       {/* ================= TOP BAR (Z6) ================= */}
       <header className="topbar">
-        <div className="brand-mark">
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-            <rect x="0" y="7" width="12" height="2" fill="#F2F2F0" />
-            <rect x="0" y="3.5" width="8" height="2" fill="#9C9EA6" />
-            <rect x="0" y="0" width="4" height="2" fill="#74767E" />
-          </svg>
-          MOTIONCHART
-        </div>
+        <BrandMark />
         <input
           className="project-name"
           aria-label="Project name"
@@ -346,6 +362,9 @@ export function Editor() {
           <span className="dot" aria-hidden="true" />
           {autosaveNote(save)}
         </div>
+        <a className="ghost-btn" href={REPO} target="_blank" rel="noreferrer">
+          Code on GitHub
+        </a>
       </header>
 
       <div className="main">
@@ -371,23 +390,34 @@ export function Editor() {
                       : "not charted"}
                 </div>
               </div>
-              {project.data.source.kind !== "sample" && (
+            </div>
+            <fieldset className="sample-row" aria-label="Samples">
+              {SAMPLE_BUTTONS.map(([id, label]) => (
                 <button
                   type="button"
                   className="ghost-btn"
+                  key={id}
                   onClick={() => {
-                    setProject(defaultProject(SAMPLE_CSV));
+                    if (
+                      !isUntouchedSample(project) &&
+                      !confirm(
+                        "Replace your current chart with this sample? Save it first to keep it.",
+                      )
+                    )
+                      return;
+                    setProject(sampleProject(id));
                     setFrame(0);
+                    setNotice(null);
                   }}
                 >
-                  Sample
+                  {label}
                 </button>
-              )}
-            </div>
+              ))}
+            </fieldset>
             <textarea
               className="paste-area"
               aria-label="Paste your CSV"
-              placeholder="Paste your CSV — this sample is just showing off. Drop a file or give a Google Sheets “publish to web” link."
+              placeholder="Paste your CSV here, or drop a file. A Google Sheets “publish to web” link works below."
               onPaste={(e) => {
                 const text = e.clipboardData.getData("text");
                 if (text.trim()) {
@@ -522,7 +552,7 @@ export function Editor() {
           )}
 
           <div className="section">
-            <h2 className="panel-label">Archetype</h2>
+            <h2 className="panel-label">Chart type</h2>
             <div className="archetype-grid">
               {(
                 [
@@ -549,22 +579,6 @@ export function Editor() {
                   </button>
                 );
               })}
-              {["KPI counter", "Stacked area"].map((n) => (
-                <div className="arch-card later" key={n}>
-                  <div className="glyph" aria-hidden="true">
-                    <svg width="52" height="24" viewBox="0 0 52 24" fill="none" aria-hidden="true">
-                      <path
-                        d="M2 21 L14 15 L24 17 L34 8 L48 3"
-                        stroke="#45454F"
-                        strokeWidth="2"
-                        strokeDasharray="3 3"
-                      />
-                    </svg>
-                  </div>
-                  <div className="name">{n}</div>
-                  <div className="later-note">not built</div>
-                </div>
-              ))}
             </div>
           </div>
         </section>
@@ -904,7 +918,17 @@ export function Editor() {
 
           <details className="section help-links">
             <summary className="panel-label">About</summary>
-            <span>Motionchart · runs in this browser; your data never leaves it.</span>
+            <span>Motionchart runs in this browser; your data never leaves it.</span>
+            <span>
+              Free and open source (Apache-2.0). Made by <a href={AUTHOR}>Rajan Agarwal</a>.
+            </span>
+            <span>
+              Sample data:{" "}
+              <a href="https://datacatalog.worldbank.org/search/dataset/0037712">
+                World Bank, World Development Indicators
+              </a>{" "}
+              (CC BY 4.0), rounded.
+            </span>
             <span>
               Fonts (SIL OFL 1.1): <a href="/licenses/fonts/Archivo-OFL.txt">Archivo</a> ·{" "}
               <a href="/licenses/fonts/ArchivoNarrow-OFL.txt">Archivo Narrow</a> ·{" "}

@@ -19,9 +19,15 @@ against export passed.
 The GSAP library supplied the easing curves. It was replaced with a small file, `apps/motionchart/src/engine/ease.ts`,
 because GSAP's licence is not an open-source one. All 78 stored test frames came out pixel for pixel the same with both.
 
+## Added on 23 December 2026
+
+- MP4 export failed at 23.976 and 29.97 frames per second. It now works. `scripts/verify-mp4.mjs` exported real H.264 files
+  in Google Chrome on a Mac at all seven frame rates; `ffprobe` read the right rate and frame count from each one, and
+  `ffmpeg` decoded each one without errors.
+- 451 unit tests passed. 39 browser tests passed and the same 2 failed, for the reason above.
+
 ## Not tested
 
-- H.264 video encoding, beyond the structure of the file
 - Exported files in every video editor
-- Windows, or any browser other than Chromium
+- Windows, or exporting in any browser other than Chrome and Chromium
 - Real users, or an outside security review

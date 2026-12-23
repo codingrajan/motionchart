@@ -17,7 +17,7 @@ import { type Ground, LAYOUTS, aspectOf } from "./engine/render";
 import { DEFAULT_CFG, buildTimeline } from "./engine/timeline";
 import { buildEncoderConfig, exportMp4, exportWebm } from "./export/encoder";
 import { inMemoryCeiling, pngRenderer, writePngSequence } from "./export/pngseq";
-import { Editor } from "./ui/Editor";
+import { App } from "./ui/App";
 import "./ui/ui-fonts.css";
 
 const W = 1920;
@@ -549,6 +549,6 @@ document.head.appendChild(preload);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Editor />
+    <App />
   </StrictMode>,
 );

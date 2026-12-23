@@ -10,7 +10,7 @@ test("messy.csv maps through the worker to 4 series × 3 months, timed", async (
     resolve(import.meta.dirname, "../../../fixtures/motionchart/messy.csv"),
     "utf8",
   );
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   const out = await page.evaluate(async (t) => {
     const t0 = performance.now();
     const r = await window.__mc.parseCsv(t);

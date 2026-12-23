@@ -13,7 +13,7 @@ test.setTimeout(300_000);
 test("golden frames — preview == export == golden (pixels)", async ({ page, browser }) => {
   const major = browser.version().split(".")[0];
   const file = resolve(import.meta.dirname, `golden/${process.platform}-chromium-${major}.json`);
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   const hashes = await page.evaluate(() => window.__mc.goldenHashes());
 
   expect(Object.keys(hashes)).toHaveLength(42); // 16:9 × 3 grounds + 9:16 and 1:1 × 2 grounds (S9), × 2 fps × 3 points

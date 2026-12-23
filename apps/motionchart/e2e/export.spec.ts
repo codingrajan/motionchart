@@ -25,7 +25,7 @@ for (const ground of ["#0B0B0E", "#F5F4F0"]) {
   test(`WebM on ${ground}: true duration, 709/sRGB/full tags, decode-back colours and ticker`, async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/?sample=synthetic");
     const o = { format: "webm" as const, seconds: 2, fps: 30, ground, bitrate: 8_000_000 };
     const clip = await page.evaluate((o) => window.__mc.exportClip(o), o);
     const buf = Uint8Array.from(Buffer.from(clip.b64, "base64"));
@@ -110,7 +110,7 @@ for (const ground of ["#0B0B0E", "#F5F4F0"]) {
 test("MP4: H.264 where the browser has it; an honest refusal where it does not", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   const supported = await page.evaluate(
     async () =>
       (
@@ -139,7 +139,7 @@ test("MP4: H.264 where the browser has it; an honest refusal where it does not",
 test("cancel mid-encode: the export rejects with ExportCancelled and returns no file", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   const r = await page.evaluate(async () => {
     try {
       await window.__mc.exportClip({

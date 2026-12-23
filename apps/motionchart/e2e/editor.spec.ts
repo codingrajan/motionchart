@@ -12,7 +12,7 @@ const messy = readFileSync(
 );
 
 async function ready(page: Page) {
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   await expect(page.getByTestId("source-sub")).toHaveText("20 rows · parsed clean");
   await expect(page.getByRole("button", { name: "Export", exact: true })).toBeEnabled();
 }

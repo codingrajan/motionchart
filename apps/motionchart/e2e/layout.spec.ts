@@ -16,7 +16,7 @@ for (const [w, h] of [
     page,
   }) => {
     test.setTimeout(120_000);
-    await page.goto("/");
+    await page.goto("/?sample=synthetic");
     const audit = await page.evaluate(([a, b, f]) => window.__mc.gutterAudit(a, b, f), [
       w,
       h,
@@ -35,7 +35,7 @@ for (const [w, h] of [
 test("safe guides: CSS over the stage at 3.5 % and 5 % of the frame; the canvas pixels are identical with them on or off", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   await expect(page.getByTestId("source-sub")).toHaveText("20 rows · parsed clean");
   for (const aspect of ["16:9", "9:16", "1:1"]) {
     await page.getByRole("radio", { name: aspect, exact: true }).check();
@@ -67,7 +67,7 @@ test("safe guides: CSS over the stage at 3.5 % and 5 % of the frame; the canvas 
 
 test("9:16 export: the file is 1080 × 1920 and the stage matches", async ({ page }) => {
   test.setTimeout(180_000);
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   await expect(page.getByTestId("source-sub")).toHaveText("20 rows · parsed clean");
   await page.getByRole("radio", { name: "9:16", exact: true }).check();
   await expect(page.locator("canvas.stage")).toHaveAttribute("width", "1080");

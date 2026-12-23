@@ -42,9 +42,17 @@ export function ExportModal(props: { spec: FrameSpec; name: string; onClose(): v
   const ref = useRef<HTMLDialogElement>(null);
   const ctrl = useRef<AbortController | null>(null);
   const transparent = spec.ground === "transparent";
-  const [format, setFormat] = useState<Format>(transparent ? "png" : "webm");
   const [quality, setQuality] = useState<Quality>("standard");
   const [support, setSupport] = useState<{ webm: boolean; mp4: boolean } | null>(null);
+  // MP4 first where the browser can encode it: it is the one social sites accept
+  const [picked, setFormat] = useState<Format | null>(null);
+  const format: Format =
+    picked ??
+    (transparent || (support && !support.mp4 && !support.webm)
+      ? "png"
+      : support?.mp4
+        ? "mp4"
+        : "webm");
   const [pngEst, setPngEst] = useState<{ perFrame: number; total: number } | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "choose" });
   const total = frameCount(specDuration(spec), spec.fps);
@@ -52,6 +60,10 @@ export function ExportModal(props: { spec: FrameSpec; name: string; onClose(): v
 
   useEffect(() => {
     ref.current?.showModal();
+    if (typeof VideoEncoder === "undefined") {
+      setSupport({ webm: false, mp4: false });
+      return;
+    }
     const size = { width: spec.width, height: spec.height, fps: spec.fps, bitrate: 1_000_000 };
     Promise.all([
       VideoEncoder.isConfigSupported(buildEncoderConfig({ ...size, alpha: false })),
@@ -78,12 +90,12 @@ export function ExportModal(props: { spec: FrameSpec; name: string; onClose(): v
     webm: transparent
       ? "Video renders over a solid ground — the PNG sequence carries alpha."
       : support && !support.webm
-        ? "VP9 isn't available in this browser — the PNG sequence is."
+        ? "This browser can't make WebM. Chrome or Edge on a computer can."
         : null,
     mp4: transparent
       ? "Video renders over a solid ground — the PNG sequence carries alpha."
       : support && !support.mp4
-        ? "H.264 isn't available in this browser build — WebM (VP9) and the PNG sequence are."
+        ? "This browser can't make MP4. Chrome or Edge on a computer can."
         : null,
     png: null,
   };
@@ -171,8 +183,12 @@ export function ExportModal(props: { spec: FrameSpec; name: string; onClose(): v
         {phase.kind === "choose" && (
           <>
             <div role="radiogroup" aria-label="Format" style={{ display: "grid", gap: 8 }}>
+              {card(
+                "mp4",
+                "MP4 · H.264",
+                "for X, Instagram, YouTube and most editors · opaque, BT.709 limited range",
+              )}
               {card("webm", "WebM · VP9", "opaque, sRGB / BT.709 full range")}
-              {card("mp4", "MP4 · H.264", "opaque, BT.709 limited range")}
               {card("png", "PNG sequence (ZIP)", "straight alpha — the transparent deliverable")}
             </div>
             {format !== "png" ? (
@@ -210,7 +226,7 @@ export function ExportModal(props: { spec: FrameSpec; name: string; onClose(): v
                 type="button"
                 className="btn-export"
                 style={{ margin: 0 }}
-                disabled={!!reasons[format]}
+                disabled={!!reasons[format] || (!support && !transparent)}
                 onClick={start}
               >
                 Render

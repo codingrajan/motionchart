@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test";
 const FRAMES = [0, 604, 625, 900, 1141, 1799];
 
 test("transparent export frames: zero ground, checker or signal pixels", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   const audit = await page.evaluate(async (frames) => {
     const out: Record<number, Record<string, number>> = {};
     for (const n of frames) {
@@ -55,7 +55,7 @@ test("transparent export frames: zero ground, checker or signal pixels", async (
 test("the checkerboard is a CSS backdrop: the preview canvas's pixels never contain it", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   await page.getByLabel("Transparent").check();
   await expect(page.locator("canvas")).toHaveAttribute("data-backdrop", "checker");
   const read = () =>

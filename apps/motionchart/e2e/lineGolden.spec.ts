@@ -18,7 +18,7 @@ test("line reveal golden frames — preview == export == golden (pixels)", async
     import.meta.dirname,
     `golden/line-reveal-${process.platform}-chromium-${major}.json`,
   );
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   const hashes = await page.evaluate(() => window.__mc.lineGoldenHashes());
 
   expect(Object.keys(hashes)).toHaveLength(36); // 2 fixtures × 2 fps × 3 points × 3 grounds

@@ -5,6 +5,7 @@
 | What | Where | Licence |
 |---|---|---|
 | Licence texts for the fonts and muxers Motionchart bundles | `apps/motionchart/public/licenses/` | The texts of the licences below |
+| Sample data: GDP, population and life expectancy, rounded | `apps/motionchart/src/data/samples/`, and the pictures and video in `apps/motionchart/public/samples/` | World Bank, [World Development Indicators](https://datacatalog.worldbank.org/search/dataset/0037712), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 The fonts keep their own licence. It does not allow selling the font files on their own.
 

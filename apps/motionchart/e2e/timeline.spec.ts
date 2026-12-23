@@ -46,7 +46,7 @@ for (const [id, frame] of [
   test(`${id} @ frame ${frame}: playhead, fill, timecode, holds and ruler all resolve from the frame math`, async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/?sample=synthetic");
     await page.getByLabel("Frame rate").selectOption(id);
     const o = fps(id);
     const total = Math.round(60 * o.fps);
@@ -76,7 +76,7 @@ for (const [id, frame] of [
 }
 
 test("holds typed in frames resize the zones to their true widths", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   await page.getByLabel("Frame rate").selectOption("23.976");
   await page.getByLabel("Head hold, frames").fill("12");
   await page.getByLabel("Tail hold, frames").fill("24");
@@ -86,7 +86,7 @@ test("holds typed in frames resize the zones to their true widths", async ({ pag
 });
 
 test("play advances the playhead; loop wraps; keyboard Space toggles", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   await page.getByRole("slider", { name: "Playhead" }).focus();
   await page.keyboard.press("End");
   await page.keyboard.press("Space");

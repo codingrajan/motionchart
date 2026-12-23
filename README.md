@@ -3,6 +3,10 @@
 A browser editor that turns a pasted CSV into an animated chart and exports it as video. There is no server and no
 account: your data stays in the browser. Created by [Rajan Agarwal](https://github.com/codingrajan).
 
+**Use it at [motionchart.pages.dev](https://motionchart.pages.dev)**, in Chrome or Edge on a computer.
+
+![A bar chart made with Motionchart: the world's largest economies](apps/motionchart/public/samples/share.png)
+
 ## What works
 
 - **Bar race** in 16:9, 9:16 and 1:1, and **line reveal** in 16:9
@@ -10,7 +14,8 @@ account: your data stays in the browser. Created by [Rajan Agarwal](https://gith
   digit grouping.
 - Three motion styles, dark and light colours, and 23.976, 24, 25, 29.97 drop-frame, 30, 50 or 60 frames per second
 - The current project saves itself in the browser. Save a `.mchart` file to keep more than one.
-- Export as WebM (VP9), MP4 (H.264) or a ZIP of PNG frames
+- Export as MP4 (H.264), WebM (VP9) or a ZIP of PNG frames
+- Three sample charts made from World Bank data. Link to one with `?sample=gdp`, `?sample=population` or `?sample=life`.
 - The preview and the export use the same drawing code, so frames match
 
 For a transparent background, export the PNG sequence. WebM and MP4 exports are opaque.
@@ -18,7 +23,9 @@ For a transparent background, export the PNG sequence. WebM and MP4 exports are 
 ## What is not built or not proven
 
 - KPI counter and stacked area charts are not built. The spec describes four chart types; two exist.
-- The MP4 file structure is tested, but H.264 encoding itself has not been verified.
+- MP4 export was checked in Google Chrome on a Mac at every frame rate. It has not been checked on Windows. Some Chromium
+  builds have no H.264 encoder; the export window says so and offers WebM or PNG.
+- The editor needs a window at least 1024 pixels wide. Phones get a short page with a sample video instead.
 - Exports have not been checked in every video editor.
 - Export needs a Chromium-based browser such as Chrome or Edge.
 - The paid licence key described in the specs was never built and will not be. The app is open source.
@@ -51,6 +58,14 @@ pnpm test:e2e     # browser tests
 Two browser tests, `golden.spec.ts` and `lineGolden.spec.ts`, compare against pixels stored for Linux with Chromium 141.
 On any other system they fail with "no golden for …". That is expected. To record your own first, run them once with
 `UPDATE_GOLDEN=1`. See [docs/VERIFICATION.md](docs/VERIFICATION.md).
+
+## Host your own copy
+
+`pnpm build` writes a static site to `apps/motionchart/dist`. Any static host works. `public/_headers` sets the security
+headers on Cloudflare Pages and Netlify; set the same ones yourself elsewhere. Change the three `motionchart.pages.dev`
+addresses in `apps/motionchart/index.html` to yours, or link previews will point here.
+
+`node scripts/fetch-samples.mjs` (in `apps/motionchart`) refreshes the sample data.
 
 ## Where things are
 

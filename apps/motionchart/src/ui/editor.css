@@ -195,6 +195,9 @@ textarea {
   font-family: "MC UI Sans", system-ui, sans-serif;
 }
 .sample-row {
+  border: 0;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -875,4 +878,74 @@ button.arch-card:focus-visible {
   border: 1px solid var(--line-500);
   border-radius: 2px;
   padding: 2px 4px;
+}
+
+/* ===== phone: what a narrow screen gets instead of the editor ===== */
+.phone {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.phone .brand-mark {
+  border: 0;
+  padding: 0;
+  font-size: 14px;
+}
+.phone h1 {
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 12px 0 0;
+  text-wrap: balance;
+}
+.phone h2 {
+  font-size: 20px;
+  margin: 12px 0 0;
+}
+.phone p {
+  margin: 0;
+}
+.phone figure {
+  margin: 4px 0 0;
+}
+.phone video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #0b0b0e;
+  border: 1px solid var(--line-700);
+}
+.phone figcaption,
+.phone .note {
+  font-size: 14px;
+  color: var(--grey-400);
+}
+.phone figcaption {
+  margin-top: 8px;
+}
+.phone a {
+  color: var(--white-950);
+}
+.phone .btn-export {
+  margin: 0;
+  height: 48px;
+  font-size: 16px;
+}
+a.ghost-btn {
+  text-decoration: none;
+}
+
+/* a small laptop window: the frame matters more than the guide legend (guides stay on; the switch returns with the width) */
+@media (max-width: 1279px) {
+  .preset-row .guide-legend {
+    display: none;
+  }
+}
+.autosave-note {
+  white-space: nowrap;
 }

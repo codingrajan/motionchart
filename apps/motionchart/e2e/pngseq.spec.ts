@@ -59,7 +59,7 @@ for (const target of ["memory", "opfs"] as const) {
   test(`transparent PNG sequence to ${target}: valid ZIP, RGBA frames with transparency, project_0001…`, async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/?sample=synthetic");
     const r = await page.evaluate(
       (target) =>
         window.__mc.exportPngSeqClip({ seconds: 0.5, fps: 30, ground: "transparent", target }),
@@ -82,7 +82,7 @@ for (const target of ["memory", "opfs"] as const) {
 }
 
 test("a set start number carries into the names", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   const r = await page.evaluate(() =>
     window.__mc.exportPngSeqClip({
       seconds: 0.2,
@@ -99,7 +99,7 @@ test("a set start number carries into the names", async ({ page }) => {
 test("cancel mid-export: ExportCancelled, and no project.zip is left in the folder", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?sample=synthetic");
   const r = await page.evaluate(() =>
     window.__mc.exportPngSeqClip({
       seconds: 1,
