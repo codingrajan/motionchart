@@ -9,7 +9,7 @@ import life from "../data/samples/life-expectancy.csv?raw";
 import population from "../data/samples/population.csv?raw";
 import { type Project, defaultProject, serializeProject } from "./schema";
 
-const WORLD_BANK = "Adapted from World Bank WDI · CC BY 4.0";
+const WORLD_BANK = "Adapted from World Bank · CC BY 4.0";
 
 export type SampleId = "gdp" | "population" | "life" | "synthetic";
 export const SAMPLE_BUTTONS: readonly [SampleId, string][] = [
