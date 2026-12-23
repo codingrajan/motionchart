@@ -11,11 +11,22 @@ export interface Mp4Spec {
   fps: number;
 }
 
+// mp4-muxer uses `frameRate` only as the track's timescale, and takes whole numbers only. An NTSC rate is n·1000/1001,
+// so its clock is n·1000 ticks a second and every frame is exactly 1001 of them: constant timing, no rounding.
+export function timescaleFor(fps: number): number {
+  return Number.isInteger(fps) ? fps : Math.round(fps) * 1000;
+}
+
 export function createMp4Muxer(spec: Mp4Spec) {
   const target = new ArrayBufferTarget();
   const muxer = new Muxer({
     target,
-    video: { codec: "avc", width: spec.width, height: spec.height, frameRate: spec.fps },
+    video: {
+      codec: "avc",
+      width: spec.width,
+      height: spec.height,
+      frameRate: timescaleFor(spec.fps),
+    },
     fastStart: "in-memory",
   });
   return {

@@ -67,3 +67,35 @@ describe("MP4 container from synthetic chunks", () => {
     expect(duration / timescale).toBeCloseTo(3, 3);
   });
 });
+
+describe("every frame rate the editor offers makes an MP4", () => {
+  const avcC = new Uint8Array([
+    1, 100, 0, 40, 0xff, 0xe1, 0, 4, 0x67, 0x64, 0, 40, 1, 0, 4, 0x68, 0xee, 0x3c, 0x80,
+  ]);
+  it.each([24000 / 1001, 24, 25, 30000 / 1001, 30, 50, 60])("%d fps", (fps) => {
+    const mux = createMp4Muxer({ width: 1920, height: 1080, fps });
+    const at = (n: number) => Math.round((n * 1e6) / fps);
+    for (let n = 0; n < 120; n++) {
+      mux.addRaw(
+        new Uint8Array([0, 0, 0, 1, 0x65, n & 255]),
+        n === 0 ? "key" : "delta",
+        at(n),
+        at(n + 1) - at(n),
+        n === 0
+          ? { decoderConfig: { codec: "avc1.640028", description: avcC, colorSpace: COLOR.avc } }
+          : undefined,
+      );
+    }
+    const buf = new Uint8Array(mux.finalize());
+    const mvhd = findBox(buf, ["moov", "mvhd"])!;
+    const view = new DataView(buf.buffer, buf.byteOffset);
+    expect(view.getUint32(mvhd.start + 16) / view.getUint32(mvhd.start + 12)).toBeCloseTo(
+      120 / fps,
+      2,
+    );
+    // stts: one run of 120 equal frames — constant frame rate, exact for the NTSC rates (1001 ticks each)
+    const stts = findBox(buf, ["moov", "trak", "mdia", "minf", "stbl", "stts"])!;
+    const u32 = (at: number) => view.getUint32(stts.start + at);
+    expect([u32(4), u32(8), u32(12)]).toEqual([1, 120, Number.isInteger(fps) ? 1 : 1001]);
+  });
+});
