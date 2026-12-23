@@ -24,7 +24,7 @@ because GSAP's licence is not an open-source one. All 78 stored test frames came
 - MP4 export failed at 23.976 and 29.97 frames per second. It now works. `scripts/verify-mp4.mjs` exported real H.264 files
   in Google Chrome on a Mac at all seven frame rates; `ffprobe` read the right rate and frame count from each one, and
   `ffmpeg` decoded each one without errors.
-- 451 unit tests passed. 39 browser tests passed and the same 2 failed, for the reason above.
+- 451 unit tests passed. 43 browser tests passed and the same 2 failed, for the reason above.
 
 ## Not tested
 

@@ -44,7 +44,12 @@ export function PhoneView() {
           controls
           aria-label="Animated bar chart of the world's largest economies, 1980 to 2025"
         />
-        <figcaption>Made with Motionchart from World Bank data.</figcaption>
+        <figcaption>
+          Made with Motionchart. Adapted from{" "}
+          <a href="https://datacatalog.worldbank.org/search/dataset/0037712">World Bank WDI</a>,{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: selected countries,
+          rescaled and rounded.
+        </figcaption>
       </figure>
       <h2>Make your own on a computer</h2>
       <p>

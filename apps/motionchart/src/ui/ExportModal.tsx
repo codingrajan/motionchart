@@ -32,6 +32,7 @@ function download(blob: Blob, filename: string) {
   document.body.appendChild(a);
   a.click();
   a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000); // long after the browser has taken the file
 }
 
 const safeName = (s: string) =>
@@ -79,7 +80,7 @@ export function ExportModal(props: { spec: FrameSpec; name: string; onClose(): v
   }, [spec]);
 
   useEffect(() => {
-    if (format !== "png" || pngEst) return;
+    if (format !== "png" || pngEst || typeof OffscreenCanvas === "undefined") return;
     estimate({ frames: total, name: "f", startNumber: 1, render: pngRenderer(spec, drawAt) }).then(
       setPngEst,
       () => {},
@@ -97,7 +98,10 @@ export function ExportModal(props: { spec: FrameSpec; name: string; onClose(): v
       : support && !support.mp4
         ? "This browser can't make MP4. Chrome or Edge on a computer can."
         : null,
-    png: null,
+    png:
+      typeof OffscreenCanvas === "undefined"
+        ? "This browser can't export. Chrome or Edge on a computer can."
+        : null,
   };
 
   async function start() {

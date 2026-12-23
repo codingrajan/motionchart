@@ -100,3 +100,59 @@ test("widening a narrow window opens the editor; shrinking it again keeps the wo
   await page.setViewportSize({ width: 600, height: 800 });
   await expect(title(page)).toHaveValue("Still here");
 });
+
+const dropFile = async (page: Page, name: string, type: string, text: string) => {
+  const dt = await page.evaluateHandle(
+    ([n, t, body]) => {
+      const d = new DataTransfer();
+      d.items.add(new File([body!], n!, { type: t! }));
+      return d;
+    },
+    [name, type, text],
+  );
+  await page.locator(".app").dispatchEvent("drop", { dataTransfer: dt });
+};
+
+test("dropping an image changes nothing; dropping a CSV over edited work asks first", async ({
+  page,
+}) => {
+  await page.goto("/?sample=synthetic");
+  await title(page).fill("Edited");
+  await dropFile(page, "plate.png", "image/png", "not,a\ntable,1\n");
+  await expect(page.getByRole("alert")).toHaveText("Drop a CSV, TSV or .mchart file.");
+  await expect(title(page)).toHaveValue("Edited");
+  await expect(page.getByTestId("source-sub")).toHaveText("20 rows · parsed clean");
+  page.once("dialog", (d) => d.dismiss());
+  await dropFile(page, "mine.csv", "text/csv", "Year,A,B\n2001,1,2\n2002,3,4\n");
+  await expect(title(page)).toHaveValue("Edited");
+});
+
+test("a visitor's own data does not keep the sample's file name", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByLabel("Project name")).toHaveValue("largest-economies");
+  await page.getByLabel("Paste your CSV").fill("Year,A,B\n2001,1,2\n2002,3,4\n");
+  await expect(page.getByLabel("Project name")).toHaveValue("my-chart");
+});
+
+test("an unedited sample is not saved as if it were the visitor's work", async ({ page }) => {
+  await page.goto("/");
+  await expect(title(page)).toHaveValue("The world's largest economies");
+  await page.waitForTimeout(1200); // twice the autosave delay
+  expect(await page.evaluate(() => localStorage.getItem("motionchart:autosave"))).toBeNull();
+});
+
+test("an old browser with no encoder and no OffscreenCanvas: Export explains, the editor survives", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(window, "VideoEncoder");
+    Reflect.deleteProperty(window, "OffscreenCanvas");
+  });
+  await page.goto("/?sample=synthetic");
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Export" });
+  await expect(dialog.getByText("This browser can't export.").first()).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Render" })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(page.locator("canvas.stage")).toBeVisible();
+});

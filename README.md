@@ -27,7 +27,7 @@ For a transparent background, export the PNG sequence. WebM and MP4 exports are 
   builds have no H.264 encoder; the export window says so and offers WebM or PNG.
 - The editor needs a window at least 1024 pixels wide. Phones get a short page with a sample video instead.
 - Exports have not been checked in every video editor.
-- Export needs a Chromium-based browser such as Chrome or Edge.
+- Export has only been tested in Chrome and Chromium. Other browsers are offered the formats they can make.
 - The paid licence key described in the specs was never built and will not be. The app is open source.
 
 ## The corner mark
@@ -45,7 +45,7 @@ pnpm install
 pnpm dev
 ```
 
-Open the address it prints. A made-up sample chart loads first.
+Open the address it prints. A sample chart loads first.
 
 ## Test it
 

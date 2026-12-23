@@ -29,6 +29,15 @@ export function writeAutosave(s: Storage | null, p: Project, at: Date): SaveStat
   }
 }
 
+export function clearAutosave(s: Storage | null): SaveState {
+  try {
+    s?.removeItem(AUTOSAVE_KEY);
+  } catch {
+    // nothing stored, or storage refused: either way there is nothing to keep
+  }
+  return null;
+}
+
 const hhmm = (d: Date) =>
   `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 

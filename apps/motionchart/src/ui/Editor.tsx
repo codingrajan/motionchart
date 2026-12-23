@@ -19,6 +19,7 @@ import {
   type SaveState,
   autosaveNote,
   browserStorage,
+  clearAutosave,
   readAutosave,
   writeAutosave,
 } from "../project/autosave";
@@ -34,6 +35,7 @@ import {
 import {
   SAMPLE_BUTTONS,
   initialProject,
+  isSampleName,
   isUntouchedSample,
   sampleProject,
 } from "../project/samples";
@@ -69,6 +71,7 @@ function download(blob: Blob, filename: string) {
   document.body.appendChild(a);
   a.click();
   a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000); // long after the browser has taken the file
 }
 
 const BAR_GLYPH = (
@@ -186,7 +189,16 @@ export function Editor() {
 
   // autosave, debounced
   useEffect(() => {
-    const t = setTimeout(() => setSave(writeAutosave(storage, project, new Date())), 600);
+    const t = setTimeout(
+      () =>
+        // an unedited sample is not the visitor's work: keep nothing, so a later visit gets the current sample
+        setSave(
+          isUntouchedSample(project)
+            ? clearAutosave(storage)
+            : writeAutosave(storage, project, new Date()),
+        ),
+      600,
+    );
     return () => clearTimeout(t);
   }, [project, storage]);
 
@@ -260,12 +272,18 @@ export function Editor() {
   function loadText(text: string, kind: "paste" | "file" | "sheets", name: string) {
     if (!text.trim()) return;
     update((p) => {
+      if (isSampleName(p.name))
+        p.name = (kind === "file" && name.replace(/\.[^.]*$/, "").slice(0, 120)) || "my-chart";
       p.data = { source: { kind, name }, csv: text };
       p.removed = [];
       p.text = { title: "", subtitle: "", source: "" };
     });
     setFrame(0);
   }
+
+  const okToReplace = () =>
+    isUntouchedSample(project) ||
+    confirm("Replace your current chart? Save it first if you want to keep it.");
 
   async function openProject(file: File) {
     const r = parseProject(await file.text());
@@ -309,6 +327,12 @@ export function Editor() {
         const f = e.dataTransfer.files[0];
         if (!f) return;
         e.preventDefault(); // or the browser leaves the page to show the file
+        if (!/\.(csv|tsv|txt|mchart)$/i.test(f.name)) {
+          setNotice("Drop a CSV, TSV or .mchart file.");
+          return;
+        }
+        if (!okToReplace()) return;
+        setNotice(null);
         if (/\.mchart$/i.test(f.name)) openProject(f);
         else loadText(await f.text(), "file", f.name);
       }}
@@ -398,13 +422,7 @@ export function Editor() {
                   className="ghost-btn"
                   key={id}
                   onClick={() => {
-                    if (
-                      !isUntouchedSample(project) &&
-                      !confirm(
-                        "Replace your current chart with this sample? Save it first to keep it.",
-                      )
-                    )
-                      return;
+                    if (!okToReplace()) return;
                     setProject(sampleProject(id));
                     setFrame(0);
                     setNotice(null);
@@ -927,7 +945,8 @@ export function Editor() {
               <a href="https://datacatalog.worldbank.org/search/dataset/0037712">
                 World Bank, World Development Indicators
               </a>{" "}
-              (CC BY 4.0), rounded.
+              (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); selected
+              countries, rescaled and rounded.
             </span>
             <span>
               Fonts (SIL OFL 1.1): <a href="/licenses/fonts/Archivo-OFL.txt">Archivo</a> ·{" "}
